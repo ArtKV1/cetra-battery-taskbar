@@ -24,11 +24,11 @@ jobs:
     - name: Get project version
       id: get_version
       run: |
-        VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" YourProject.csproj)
+        VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" ./AsusBatteryStatusOnPanel/AsusCetraBatteryStatusOnPanel.csproj)
         echo "version=$VERSION" >> $GITHUB_OUTPUT
 
     - name: Build project
-      run: dotnet publish ./YourProject.csproj -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true --output ./publish
+      run: dotnet publish ./AsusBatteryStatusOnPanel.slnx -c Release --output ./publish
 
     - name: Create Release
       uses: ncipollo/release-action@v1
