@@ -1,0 +1,40 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Get project version
+      id: get_version
+      run: |
+        VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" YourProject.csproj)
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+    - name: Build project
+      run: dotnet publish ./YourProject.csproj -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true --output ./publish
+
+    - name: Create Release
+      uses: ncipollo/release-action@v1
+      with:
+        tag: v${{ steps.get_version.outputs.version }}
+        name: Release ${{ steps.get_version.outputs.version }}
+        draft: false
+        prerelease: false
+        artifacts: ./publish/**/*
